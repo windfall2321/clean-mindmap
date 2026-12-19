@@ -1,0 +1,9 @@
+{
+  "id": "clean-mindmap",
+  "name": "Clean Mindmap",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "轻量无损 Obsidian 思维导图插件：右侧直线橙金主题、防图片重叠自动重排、幕布风折叠专注、拖拽调层级、撤销重做与高清 PNG/PDF 导出。",
+  "author": "User",
+  "isDesktopOnly": false
+}

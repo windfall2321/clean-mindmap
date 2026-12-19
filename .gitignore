@@ -1,0 +1,24 @@
+# Obsidian plugin settings and personal vaults
+data.json
+.obsidian/
+
+# Dependencies and test output
+node_modules/
+coverage/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# System and editor temporary files
+.DS_Store
+Thumbs.db
+*.bak
+*.backup
+*.tmp
+*.swp
+*.swo
+*~
