@@ -1,57 +1,98 @@
 # Clean Mindmap
 
-Clean Mindmap 是一个 Obsidian 插件，用可编辑的思维导图呈现 Markdown 标题和列表。节点、任务状态和备注保存在当前笔记中。
+> 纯 Markdown 无损存储的 Obsidian 思维导图插件
+> A clean, lossless mind-map view for Obsidian. Your notes stay plain Markdown lists, and the map is only a view of them.
 
-Clean Mindmap is an Obsidian plugin that turns Markdown headings and lists into an editable mind map. Nodes, task states, and notes are stored in the current note.
+![主视觉封面](docs/images/poster_1_overview.png)
 
-## 功能 / Features
+## 为什么做
 
-- 子树聚焦、面包屑导航、节点搜索和匹配路径高亮 / Subtree focus, breadcrumbs, node search, and match highlighting
-- Markdown 任务勾选、节点备注、分支折叠、向右或双向布局 / Markdown checkboxes, node notes, branch folding, and right-facing or two-sided layouts
-- 键盘排序与升降级、三区拖拽、撤销和重做 / Keyboard reordering and indenting, three-zone drag and drop, and undo and redo
-- 支持导出 PNG 和 PDF / PNG and PDF export
+用过几款 Obsidian 思维导图插件后，我遇到的问题主要有三类：
 
-## 安装 / Installation
+- **解析不稳**：缩进错位、空行会打乱层级，来回编辑后文件越改越乱。
+- **渲染问题**：图片、公式异步加载后压住文字，节点多了平移缩放会卡。
+- **导出不可靠**：PNG/PDF 偶尔缺字、丢连线。
 
-1. 在 Vault 中创建 `.obsidian/plugins/clean-mindmap/`。如使用自定义配置目录，将 `.obsidian` 替换为该目录。
+所以 Clean Mindmap 的原则是：**笔记本身是唯一数据源，不引入私有格式**。导图只是 Markdown 的一种视图，只读浏览时不会改写原文件，随时可以「查看源码」。
 
-   Create `.obsidian/plugins/clean-mindmap/` in your vault. If your vault uses a custom configuration folder, substitute it for `.obsidian`.
-2. 将 `manifest.json`、`main.js` 和 `styles.css` 放入插件目录。
+## 核心特性
 
-   Copy `manifest.json`, `main.js`, and `styles.css` into the plugin folder.
-3. 重新加载 Obsidian，在「设置 → 第三方插件」中启用 **Clean Mindmap**。
+### 存储与外观
 
-   Reload Obsidian and enable **Clean Mindmap** under **Settings → Community plugins**.
-4. 打开一篇 Markdown 笔记，在命令面板运行「切换 Clean Mindmap / Markdown 源码视图」。也可以在笔记属性中添加 `mindmap: true`，使用自动打开。
+- 纯 Markdown 双向无损解析：只读浏览不改写原文件，随时「查看源码」。
+- 配色为莫兰迪暖陶 + 柔金浅灰，图标使用 Obsidian 原生 Lucide 线性图标。
+- 浅色 / 深色主题自适应。
+- 布局支持右侧直线和经典双侧两种。
+- 异步加载的图片、公式完成后自动重排，避免重叠。
+- 平移和缩放使用 GPU transform。
 
-   Open a Markdown note and run the Clean Mindmap view toggle from the command palette. Set the note property `mindmap: true` to use automatic opening.
+![浅色与深色模式对比](docs/images/poster_4_light_dark.png)
 
-## 快捷键 / Shortcuts
+### 幕布风浏览
 
-| 快捷键 / Key | 操作 / Action |
+| 功能 | 操作 |
 | --- | --- |
-| `Tab` / `Enter` | 新建子节点 / 同级节点 · Add a child / sibling |
-| `F2` / `Space` | 编辑节点 · Edit node |
-| `Alt` + `Enter` 或 / or `Shift` + `Enter` | 编辑备注 · Edit node note |
-| `Cmd/Ctrl` + `Enter` | 切换任务状态 · Cycle task state |
-| `Alt` + `↑/↓`、`Alt` + `←/→` | 同级调序、升降级 · Reorder, outdent, or indent |
-| `Cmd/Ctrl` + `F` | 搜索节点 · Search nodes |
-| `Cmd/Ctrl` + `.`、`Esc` | 聚焦分支、退出聚焦或关闭搜索 · Focus a branch, exit focus, or close search |
-| `Cmd/Ctrl` + `0` | 回到根节点并居中 · Return to and center the root |
-| `Cmd/Ctrl` + `Z` / `Shift` + `Cmd/Ctrl` + `Z` | 撤销 / 重做 · Undo / redo |
-| `?` | 查看全部快捷键 · Show all shortcuts |
+| 子树聚焦 + 面包屑 | `Cmd/Ctrl + .` |
+| 搜索 | `Cmd/Ctrl + F`，可开启「只看匹配」，其余节点淡化 |
+| 层级折叠 | 1 / 2 / 3 级 |
+| 缩放 | 默认 80%，`Cmd + 0` 回到根节点 |
 
-## 测试 / Tests
+![幕布风聚焦与实时搜索](docs/images/poster_2_focus_search.png)
 
-```sh
-node -c main.js
-node tests/regression.cjs
+### 编辑与导出
+
+| 功能 | 说明 |
+| --- | --- |
+| 就地编辑 | 兼容中文输入法 |
+| 任务勾选 | 支持 `- [ ]` / `- [x]`。当节点下至少有一个任务，且所有后代任务均已完成时，该节点显示汇总用的半选提示，不改变节点自身的任务状态 |
+| 灰色备注 | `Shift + Enter` |
+| 拖拽 | 三区拖拽排序（前 / 后 / 作为子节点） |
+| 调序与升降级 | `Alt + 方向键` |
+| 撤销 / 重做 | 50 步 |
+| 导出 | 1× / 2× / 3× PNG、单页 PDF |
+
+![高效编辑与导出](docs/images/poster_3_edit_export.png)
+
+## 使用
+
+在笔记的 frontmatter 中添加：
+
+```yaml
+---
+mindmap: true
+---
+
+- 根节点
+  - 子节点 A
+    - [ ] 待办
+    - [x] 已完成
+  - 子节点 B
 ```
 
-默认使用内置样例。可传入自己的 Markdown 文件做只读回归，例如 `node tests/regression.cjs "/path/to/note.md"`。
+也兼容以下写法：
 
-Tests use a built-in fixture by default. Pass a Markdown file path to run the round-trip and keyboard-move checks against it in read-only mode.
+```yaml
+clean-mindmap: true
+# 或
+mindmap-plugin: basic
+```
 
-## 许可证 / License
+## 安装
 
-[MIT](LICENSE)
+### 手动安装
+
+1. 在 [Releases](../../releases) 页面下载 `main.js`、`manifest.json`、`styles.css`。
+2. 放入 `<Vault>/.obsidian/plugins/clean-mindmap/`。
+3. 重启 Obsidian，在「设置 → 第三方插件」中启用 **Clean Mindmap**。
+
+## 反馈
+
+这是个人项目，可能还有不少问题。欢迎在 Issues 中反馈，最好附上复现用的 Markdown 片段和 Obsidian 版本。
+
+## 友链 / 社区
+
+- [LINUX DO](https://linux.do/)：感谢社区的交流与反馈。
+
+## License
+
+[MIT License](LICENSE)
