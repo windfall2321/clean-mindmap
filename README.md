@@ -95,9 +95,9 @@ mindmap-plugin: basic
 
 欢迎试用。如果你有想法或遇到问题，请到 [Issues](../../issues) 留言，附上最小的 Markdown 示例和 Obsidian 版本会更容易定位。也欢迎通过 Pull Request 一起改进。
 
-## 友链 / 社区
+## 致谢
 
-- [LINUX DO](https://linux.do/)：https://linux.do/
+- 感谢L站在我使用ai的路上的帮助 [LINUX DO](https://linux.do/)：https://linux.do/
 
 ## License
 
